@@ -25,9 +25,10 @@
  --px:"Press Start 2P","Courier New",monospace;--vt:"VT323","Courier New",monospace;--nav:62px;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--vt);font-size:22px;line-height:1.15;-webkit-text-size-adjust:100%}
-body{min-height:100dvh}
+/* só o <main> rola: ao passar do topo, Android e iPhone esticavam a página inteira, com a barra de baixo junto */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
-main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(var(--nav) + env(safe-area-inset-bottom) + 30px)}
+main{height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 12px) max(14px,calc(50% - 246px)) calc(var(--nav) + env(safe-area-inset-bottom) + 30px)}
 section{display:none}section.on{display:block}
 h1,h2,h3,p{margin:0}
 button,input,select{font:inherit;color:inherit}
@@ -103,7 +104,7 @@ nav button.add i{display:grid;place-items:center;width:54px;height:54px;margin:-
 nav button.add:active i{transform:translateY(3px)}
 .ov{position:fixed;inset:0;background:rgba(5,5,20,.7);z-index:40;display:none;align-items:flex-end;justify-content:center}
 .ov.on{display:flex}
-.sheet{width:100%;max-width:520px;max-height:92dvh;overflow:auto;background:var(--panel);border:4px solid var(--ink);border-bottom:0;padding:18px 14px calc(env(safe-area-inset-bottom) + 18px)}
+.sheet{width:100%;max-width:520px;max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:var(--panel);border:4px solid var(--ink);border-bottom:0;padding:18px 14px calc(env(safe-area-inset-bottom) + 18px)}
 .sheet h2{margin:0 0 14px;font-size:13px}
 .who2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .wb{border:3px solid var(--line);background:var(--bg);padding:12px 8px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;font-family:var(--px);font-size:11px;cursor:pointer;min-width:0}
@@ -404,7 +405,7 @@ function openSheet(id){
  <button class="btn" id="f-ok">${editing?'SALVAR':'REGISTRAR LIVRO'}</button>
  ${editing?'<button class="btn red" id="f-del">EXCLUIR LIVRO</button>':''}
  <button class="btn sec2" id="f-x">CANCELAR</button>`;
- setRate(rate);bindStars();$('#ov').classList.add('on');document.body.style.overflow='hidden';
+ setRate(rate);bindStars();$('#ov').classList.add('on');
  if(!editing)setTimeout(()=>$('#f-t')&&$('#f-t').focus(),300);
 }
 const starTxt=n=>'★'.repeat(Math.floor(n))+(n%1?'½':'');
@@ -416,7 +417,7 @@ function bindStars(){const e=$('#stars');let drag=false,prev=0;
  e.addEventListener('pointerup',()=>{drag=false});
  e.addEventListener('pointercancel',()=>{if(drag)setRate(prev);drag=false}); // era rolagem da tela
  e.addEventListener('keydown',ev=>{const k={ArrowRight:.5,ArrowUp:.5,ArrowLeft:-.5,ArrowDown:-.5}[ev.key];if(k){ev.preventDefault();setRate(rate+k)}})}
-const closeSheet=()=>{$('#ov').classList.remove('on');document.body.style.overflow=''};
+const closeSheet=()=>{$('#ov').classList.remove('on')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 function standing(){const a=mine('a').length,b=mine('b').length;return{lead:a===b?null:a>b?'a':'b'}}
 function submitBook(){
@@ -440,7 +441,7 @@ function submitBook(){
 
 /* ---------- navegação e eventos ---------- */
 function render(){({race:renderRace,shelf:renderShelf,stats:renderStats,set:renderSet})[view]()}
-function go(v){view=v;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));render();scrollTo({top:0})}
+function go(v){view=v;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));render();$('main').scrollTop=0}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3000)}
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,.ov');if(!t)return;
