@@ -14,7 +14,7 @@ Cada pessoa entra com a própria conta. O app descobre quem é quem e sincroniza
 3. Aba **Usuários** > Adicionar usuário: crie as duas contas (e-mail e senha de cada pessoa).
 4. **Realtime Database** > aba **Regras**: cole as regras abaixo, trocando pelos dois e-mails em minúsculas, e clique em Publicar.
 5. Engrenagem > **Configurações do projeto** > Geral: copie a **Chave de API da Web**. Se não aparecer, registre um app da Web (ícone `</>`) e copie o `apiKey`.
-6. No app: **Ajustes > Conta e multiplayer**. Preencha URL do banco, chave de API, código da sala, e-mail e senha, e toque em Entrar. Depois marque "Quem sou eu?".
+6. Coloque URL do banco, chave de API e código da sala na constante `CFG` do `index.html`. No app, cada pessoa só informa e-mail e senha.
 
 ```json
 {"rules":{"rooms":{"$room":{
@@ -23,4 +23,4 @@ Cada pessoa entra com a própria conta. O app descobre quem é quem e sincroniza
 }}}}
 ```
 
-Sem a chave de API, o app usa o modo simples (só URL e código da sala, com regras abertas).
+Cada pessoa edita e exclui só os próprios livros (regra do app, não do banco).
