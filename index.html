@@ -336,7 +336,10 @@ function renderSet(){
  const pl=(p,i)=>`<div class="card"><h3>JOGADOR ${i+1}</h3><label for="nm-${p.id}">NOME</label><input id="nm-${p.id}" data-k="name" data-p="${p.id}" value="${esc(p.name)}" maxlength="10" autocomplete="off">
   <label>COR</label><div class="sw">${COLORS.map(c=>`<button class="${c===p.color?'on':''}" style="--c:var(--${c})" data-c="${c}" data-p="${p.id}" aria-label="${c}"></button>`).join('')}</div></div>`;
  const sy=S.sync;
+ const me=S.me&&P(S.me)?S.me:'';
  $('#v-set').innerHTML=`<h2 style="margin-top:6px">AJUSTES</h2>
+ <div class="card"><h3>QUEM SOU EU?</h3><p class="hint">Vale só para este celular. O livro novo já vem marcado para você.</p><div class="who2" style="margin-top:10px">${S.players.map(p=>`<button class="wb ${p.id===me?'on':''}" data-me="${p.id}" style="${cv(p)}"><i></i><span>${up(p)}</span></button>`).join('')}</div></div>
+ <div style="height:12px"></div>
  ${S.players.map(pl).join('')}
  <div class="card"><h3>META DO ANO</h3><label for="goal">LIVROS POR PESSOA</label><input id="goal" type="number" inputmode="numeric" value="${S.goal}" min="1" max="500"><p class="hint">Define o tamanho da pista. 52 equivale a um livro por semana.</p></div>
  <div class="card"><h3><span class="sync ${sy.status||''}" id="sdot"></span>MULTIPLAYER</h3>
@@ -354,7 +357,7 @@ function renderSet(){
 /* ---------- REGISTRAR LIVRO ---------- */
 function openSheet(id){
  editing=id?S.books.find(b=>b.id===id):null;
- const b=editing||{p:who||S.players[0].id,title:'',author:'',pages:'',rating:0,date:today()<YEAR+'-01-01'?YEAR+'-01-01':today()};
+ const b=editing||{p:who||(S.me&&P(S.me)?S.me:S.players[0].id),title:'',author:'',pages:'',rating:0,date:today()<YEAR+'-01-01'?YEAR+'-01-01':today()};
  who=b.p;rate=b.rating||0;
  $('#sheet').innerHTML=`<h2>${editing?'EDITAR LIVRO':'NOVO LIVRO'}</h2>
  <div class="who2">${S.players.map(p=>`<button class="wb ${p.id===who?'on':''}" data-w="${p.id}" style="${cv(p)}"><i></i><span>${up(p)}</span></button>`).join('')}</div>
@@ -400,6 +403,7 @@ document.addEventListener('click',e=>{
  if(t.id==='f-x')return closeSheet();
  if(t.id==='f-ok')return submitBook();
  if(t.id==='f-del'){if(confirm('Excluir este livro?')){S.books=S.books.filter(b=>b!==editing);S.del.push(editing.id);save();closeSheet();render()}return}
+ if(t.dataset.me){S.me=t.dataset.me;who=S.me;save(false);return renderSet()}
  if(t.dataset.w){who=t.dataset.w;document.querySelectorAll('.wb').forEach(b=>b.classList.toggle('on',b.dataset.w===who));return}
  if(t.dataset.s){rate=rate===+t.dataset.s?0:+t.dataset.s;document.querySelectorAll('#stars button').forEach(i=>i.classList.toggle('on',+i.dataset.s<=rate));return}
  if(t.dataset.f){shelfF=t.dataset.f;return renderShelf()}
