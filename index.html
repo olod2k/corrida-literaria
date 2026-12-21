@@ -353,7 +353,7 @@ function renderSet(){
  const account=`<p class="hint" style="margin-top:12px">Conectado como <b style="color:var(--ink)">${esc(sy.email)}</b></p><button class="btn sec2" id="ssave">SINCRONIZAR AGORA</button><button class="btn red" id="slogout">SAIR DA CONTA</button>`;
  const me=S.me&&P(S.me)?S.me:'';
  $('#v-set').innerHTML=`<h2 style="margin-top:6px">AJUSTES</h2>
- <div class="card"><h3>QUEM SOU EU?</h3><p class="hint">O livro novo já vem marcado para você. Com login, a escolha fica salva na sua conta.</p><div class="who2" style="margin-top:10px">${S.players.map(p=>`<button class="wb ${p.id===me?'on':''}" data-me="${p.id}" style="${cv(p)}"><i></i><span>${up(p)}</span></button>`).join('')}</div></div>
+ <div class="card"><h3>QUEM SOU EU?</h3><p class="hint">Os seus livros entram neste jogador. A escolha fica salva na sua conta.</p><div class="who2" style="margin-top:10px">${S.players.map(p=>`<button class="wb ${p.id===me?'on':''}" data-me="${p.id}" style="${cv(p)}"><i></i><span>${up(p)}</span></button>`).join('')}</div></div>
  <div style="height:12px"></div>
  ${S.players.map(pl).join('')}
  <div class="card"><h3>META DO ANO</h3><label for="goal">LIVROS POR PESSOA</label><input id="goal" type="number" inputmode="numeric" value="${S.goal}" min="1" max="500"><p class="hint">Define o tamanho da pista. 52 equivale a um livro por semana.</p></div>
@@ -376,10 +376,12 @@ function renderSet(){
 /* ---------- REGISTRAR LIVRO ---------- */
 function openSheet(id){
  editing=id?S.books.find(b=>b.id===id):null;
- const b=editing||{p:who||(S.me&&P(S.me)?S.me:S.players[0].id),title:'',author:'',pages:'',rating:0,date:today()<YEAR+'-01-01'?YEAR+'-01-01':today()};
+ const me=S.me&&P(S.me)?S.me:'';
+ if(FIXED&&!me&&!editing){go('set');toast('Antes, toque no seu nome em "Quem sou eu?".');return}
+ const b=editing||{p:me||who||S.players[0].id,title:'',author:'',pages:'',rating:0,date:today()<YEAR+'-01-01'?YEAR+'-01-01':today()};
  who=b.p;rate=b.rating||0;
  $('#sheet').innerHTML=`<h2>${editing?'EDITAR LIVRO':'NOVO LIVRO'}</h2>
- <div class="who2">${S.players.map(p=>`<button class="wb ${p.id===who?'on':''}" data-w="${p.id}" style="${cv(p)}"><i></i><span>${up(p)}</span></button>`).join('')}</div>
+ ${me?'':`<div class="who2">${S.players.map(p=>`<button class="wb ${p.id===who?'on':''}" data-w="${p.id}" style="${cv(p)}"><i></i><span>${up(p)}</span></button>`).join('')}</div>`}
  <label for="f-t">TITULO</label><input id="f-t" value="${esc(b.title)}" placeholder="Ex: Duna" autocomplete="off">
  <label for="f-a">AUTOR (OPCIONAL)</label><input id="f-a" value="${esc(b.author)}" autocomplete="off">
  <div class="row2"><div><label for="f-p">PAGINAS</label><input id="f-p" type="number" inputmode="numeric" value="${b.pages||''}"></div><div><label for="f-d">TERMINEI EM</label><input id="f-d" type="date" value="${b.date}"></div></div>
@@ -481,7 +483,7 @@ async function login(){
  catch(e){const m=e.message||'Falha ao entrar.';$('#gerr').textContent=m;toast(m)}}
 function gate(){$('#gate').classList.toggle('on',FIXED&&!S.sync.refresh)}
 $('#gform').addEventListener('submit',e=>{e.preventDefault();login()});
-function logout(){tok='';tokExp=0;Object.assign(S.sync,{refresh:'',uid:'',status:''});save(false);renderSet();gate();toast('Você saiu da conta.')}
+function logout(){linked=false;S.me='';who=null;tok='';tokExp=0;Object.assign(S.sync,{refresh:'',uid:'',status:''});save(false);renderSet();gate();toast('Você saiu da conta.')}
 function merge(r){
  const del=new Set([...S.del,...(r.del||[])]);
  const map=new Map();[...S.books,...(r.books||[])].forEach(b=>{if(del.has(b.id))return;const o=map.get(b.id);if(!o||b.ts>=o.ts)map.set(b.id,b)});
@@ -489,11 +491,17 @@ function merge(r){
  let ch=books.length!==S.books.length||delArr.length!==S.del.length||books.some(b=>S.books.find(x=>x.id===b.id)?.ts!==b.ts);
  if((r.upd||0)>S.upd&&r.players){S.players=r.players;fixColors(S);S.goal=r.goal||S.goal;ch=true}
  S.books=books;S.del=delArr;return ch}
+let linked=false;
+async function linkMe(){
+ if(linked||!S.sync.uid||!S.sync.refresh)return;
+ const r=await api('/people/'+S.sync.uid,'GET');if(!r.ok)return;const v=await r.json();
+ if(v&&P(v)){S.me=v}else if(S.me&&P(S.me)){const w=await api('/people/'+S.sync.uid,'PUT',S.me);if(!w.ok)return}
+ linked=true;localStorage.setItem(KEY,JSON.stringify(S))}
 async function pull(manual){
  if(busy)return;
  if(S.sync.url&&S.sync.room&&useAuth()&&!S.sync.refresh){setSync('err');if(manual)toast('Entre na conta para sincronizar.');return}
  if(!ready())return;busy=true;
- try{const r=await api('','GET');if(r.status===401||r.status===403)throw new Error('perm');if(!r.ok)throw 0;const rem=await r.json()||{};
+ try{await linkMe();const r=await api('','GET');if(r.status===401||r.status===403)throw new Error('perm');if(!r.ok)throw 0;const rem=await r.json()||{};
   const ch=merge(rem);localStorage.setItem(KEY,JSON.stringify(S));
   const out={players:S.players,goal:S.goal,books:S.books,del:S.del,upd:Math.max(S.upd,rem.upd||0)};
   if(JSON.stringify(out.books)!==JSON.stringify(rem.books||[])||out.upd!==rem.upd||JSON.stringify(out.players)!==JSON.stringify(rem.players)||JSON.stringify(out.del)!==JSON.stringify(rem.del||[])){
