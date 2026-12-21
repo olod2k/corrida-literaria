@@ -127,6 +127,11 @@ input:focus{border-color:var(--yel)}
 .toast.on{transform:translate(-50%,0);opacity:1}
 .sync{display:inline-block;width:10px;height:10px;background:var(--mut);margin-right:8px}.sync.ok{background:var(--aqua)}.sync.err{background:var(--red)}
 @media(prefers-reduced-motion:reduce){.banner,.pop{animation:none!important}*{transition:none!important}}
+.gate{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;overflow:auto;padding:calc(env(safe-area-inset-top) + 32px) 20px calc(env(safe-area-inset-bottom) + 24px)}
+.gate.on{display:block}.gate form{max-width:360px;margin:0 auto}
+.gate img{display:block;width:112px;height:112px;margin:0 auto 18px;image-rendering:pixelated}
+.gate h1{font-family:var(--px);font-weight:400;font-size:15px;color:var(--yel);text-align:center;line-height:1.7}
+.gate .err{color:var(--red);text-align:center;min-height:26px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -144,6 +149,12 @@ input:focus{border-color:var(--yel)}
  <button data-v="stats">PLACAR</button>
  <button data-v="set">AJUSTES</button>
 </div></nav>
+<div class="gate" id="gate"><form id="gform">
+ <img src="icon.svg" alt=""><h1>LILI VS LULU<br>2027</h1>
+ <label for="semail">E-MAIL</label><input id="semail" type="email" autocomplete="username" autocapitalize="off" autocorrect="off">
+ <label for="spass">SENHA</label><input id="spass" type="password" autocomplete="current-password">
+ <button class="btn" type="submit">ENTRAR</button><p class="err" id="gerr" role="alert"></p>
+</form></div>
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
 
 <script>
@@ -154,7 +165,10 @@ const COLORS=Object.keys(CMAP);
 const MABBR=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const MFULL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CFG={url:'',apiKey:'',room:''};
+const FIXED=!!(CFG.url&&CFG.apiKey&&CFG.room);
 let S=load();
+if(FIXED)Object.assign(S.sync,CFG);
 let view='race', who=null, rate=0, editing=null, popId=null, shelfF='all';
 
 function def(){return{v:3,goal:52,players:[{id:'a',name:'Lili',color:'blue'},{id:'b',name:'Lulu',color:'magenta'}],books:[],del:[],upd:0,sync:{url:'',room:'',apiKey:'',email:'',refresh:'',uid:''}}}
@@ -336,21 +350,22 @@ function renderSet(){
  const pl=(p,i)=>`<div class="card"><h3>JOGADOR ${i+1}</h3><label for="nm-${p.id}">NOME</label><input id="nm-${p.id}" data-k="name" data-p="${p.id}" value="${esc(p.name)}" maxlength="10" autocomplete="off">
   <label>COR</label><div class="sw">${COLORS.map(c=>`<button class="${c===p.color?'on':''}" style="--c:var(--${c})" data-c="${c}" data-p="${p.id}" aria-label="${c}"></button>`).join('')}</div></div>`;
  const sy=S.sync;
+ const account=`<p class="hint" style="margin-top:12px">Conectado como <b style="color:var(--ink)">${esc(sy.email)}</b></p><button class="btn sec2" id="ssave">SINCRONIZAR AGORA</button><button class="btn red" id="slogout">SAIR DA CONTA</button>`;
  const me=S.me&&P(S.me)?S.me:'';
  $('#v-set').innerHTML=`<h2 style="margin-top:6px">AJUSTES</h2>
- <div class="card"><h3>QUEM SOU EU?</h3><p class="hint">Vale só para este celular. O livro novo já vem marcado para você.</p><div class="who2" style="margin-top:10px">${S.players.map(p=>`<button class="wb ${p.id===me?'on':''}" data-me="${p.id}" style="${cv(p)}"><i></i><span>${up(p)}</span></button>`).join('')}</div></div>
+ <div class="card"><h3>QUEM SOU EU?</h3><p class="hint">O livro novo já vem marcado para você. Com login, a escolha fica salva na sua conta.</p><div class="who2" style="margin-top:10px">${S.players.map(p=>`<button class="wb ${p.id===me?'on':''}" data-me="${p.id}" style="${cv(p)}"><i></i><span>${up(p)}</span></button>`).join('')}</div></div>
  <div style="height:12px"></div>
  ${S.players.map(pl).join('')}
  <div class="card"><h3>META DO ANO</h3><label for="goal">LIVROS POR PESSOA</label><input id="goal" type="number" inputmode="numeric" value="${S.goal}" min="1" max="500"><p class="hint">Define o tamanho da pista. 52 equivale a um livro por semana.</p></div>
- <div class="card"><h3><span class="sync ${sy.status||''}" id="sdot"></span>CONTA E MULTIPLAYER</h3>
+ ${FIXED?`<div class="card"><h3><span class="sync ${sy.status||''}" id="sdot"></span>MINHA CONTA</h3>${account}</div>
+ `:`<div class="card"><h3><span class="sync ${sy.status||''}" id="sdot"></span>CONTA E MULTIPLAYER</h3>
   <p class="hint">Cada pessoa entra com a própria conta e os livros sincronizam entre os celulares. O passo a passo do Firebase está no README do projeto.</p>
   <label for="surl">URL DO BANCO</label><input id="surl" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" value="${esc(sy.url)}" autocapitalize="off" autocorrect="off">
   <label for="skey">CHAVE DE API DA WEB</label><input id="skey" placeholder="AIza..." value="${esc(sy.apiKey)}" autocapitalize="off" autocorrect="off">
   <label for="sroom">CODIGO DA SALA</label><input id="sroom" placeholder="ex: lilivslulu" value="${esc(sy.room)}" autocapitalize="off" autocorrect="off">
-  ${sy.refresh?`<p class="hint" style="margin-top:12px">Conectado como <b style="color:var(--ink)">${esc(sy.email)}</b></p><button class="btn sec2" id="ssave">SINCRONIZAR AGORA</button><button class="btn red" id="slogout">SAIR DA CONTA</button>`
-  :`<label for="semail">E-MAIL</label><input id="semail" type="email" autocomplete="username" autocapitalize="off" autocorrect="off" value="${esc(sy.email)}">
+  ${sy.refresh?account:`<label for="semail">E-MAIL</label><input id="semail" type="email" autocomplete="username" autocapitalize="off" autocorrect="off" value="${esc(sy.email)}">
   <label for="spass">SENHA</label><input id="spass" type="password" autocomplete="current-password">
-  <button class="btn" id="slogin">ENTRAR</button><p class="hint">Sem chave de API, o app usa o modo simples (só URL e código da sala).</p>`}</div>
+  <button class="btn" id="slogin">ENTRAR</button><p class="hint">Sem chave de API, o app usa o modo simples (só URL e código da sala).</p>`}</div>`}
  <div class="card"><h3>DADOS</h3>
   <button class="btn sec2" id="exp">EXPORTAR BACKUP</button>
   <button class="btn sec2" id="imp">IMPORTAR BACKUP</button><input type="file" id="impf" accept=".json" hidden>
@@ -419,7 +434,7 @@ document.addEventListener('click',e=>{
  if(t.id==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,sync:undefined},null,1)],{type:'application/json'}));a.download='lilivslulu-'+today()+'.json';a.click();return}
  if(t.id==='imp')return $('#impf').click();
  if(t.id==='demo'){if(confirm('Isso substitui os dados atuais por exemplos. Continuar?'))demo();return}
- if(t.id==='reset'){if(confirm('Apagar todos os livros e ajustes deste aparelho?')){S=def();save();render()}return}
+ if(t.id==='reset'){if(confirm('Apagar todos os livros e ajustes deste aparelho?')){const keep=S.sync,me=S.me;S=def();if(FIXED){S.sync=keep;S.me=me}save();render()}return}
 });
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.k){P(t.dataset.p)[t.dataset.k]=t.value||'?';save()}
@@ -450,17 +465,23 @@ async function api(sub,method,body){
  const t=await token(),url=`${S.sync.url}/rooms/${S.sync.room}${sub}.json${t?'?auth='+encodeURIComponent(t):''}`;
  return fetch(url,{method,cache:'no-store',body:body===undefined?undefined:JSON.stringify(body)})}
 const AUTHERR={INVALID_LOGIN_CREDENTIALS:'E-mail ou senha incorretos.',EMAIL_NOT_FOUND:'E-mail ou senha incorretos.',INVALID_PASSWORD:'E-mail ou senha incorretos.',OPERATION_NOT_ALLOWED:'Ative o login por e-mail/senha no Firebase.',TOO_MANY_ATTEMPTS_TRY_LATER:'Muitas tentativas. Tente de novo mais tarde.',USER_DISABLED:'Esta conta está desativada.'};
-function readForm(){S.sync.url=$('#surl').value.trim().replace(/\/+$/,'');S.sync.apiKey=$('#skey').value.trim();S.sync.room=$('#sroom').value.trim().replace(/[^\w-]/g,'')}
+function readForm(){if(FIXED)return;S.sync.url=$('#surl').value.trim().replace(/\/+$/,'');S.sync.apiKey=$('#skey').value.trim();S.sync.room=$('#sroom').value.trim().replace(/[^\w-]/g,'')}
 async function login(){
  readForm();const email=$('#semail').value.trim().toLowerCase(),pw=$('#spass').value;
  if(!S.sync.url||!S.sync.room||!S.sync.apiKey||!email||!pw){toast('Preencha URL, chave, sala, e-mail e senha.');return}
  try{const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(S.sync.apiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pw,returnSecureToken:true})});
   const j=await r.json();if(!r.ok){const m=(j.error&&j.error.message||'').split(' ')[0];throw new Error(AUTHERR[m]||(/API key/i.test(j.error&&j.error.message||'')?'Chave de API inválida.':'Não foi possível entrar.'))}
   tok=j.idToken;tokExp=Date.now()+(+j.expiresIn||3600)*1000;Object.assign(S.sync,{refresh:j.refreshToken,uid:j.localId,email});save(false);
-  try{const p=await api('/people/'+S.sync.uid,'GET');if(p.ok){const v=await p.json();if(v&&P(v))S.me=v;else if(S.me&&P(S.me))await api('/people/'+S.sync.uid,'PUT',S.me)}}catch(_){}
-  save(false);await pull(true);renderSet()}
- catch(e){toast(e.message||'Falha ao entrar.')}}
-function logout(){tok='';tokExp=0;Object.assign(S.sync,{refresh:'',uid:'',status:''});save(false);renderSet();toast('Você saiu da conta.')}
+  S.me='';who=null;
+  try{const p=await api('/people','GET');if(p.ok){const all=await p.json()||{};let v=all[S.sync.uid];
+    if(!v){const taken=Object.values(all),free=S.players.filter(x=>!taken.includes(x.id));if(free.length===1){v=free[0].id;await api('/people/'+S.sync.uid,'PUT',v)}}
+    if(v&&P(v))S.me=v}}catch(_){}
+  localStorage.setItem(KEY,JSON.stringify(S));$('#spass')&&($('#spass').value='');$('#gerr').textContent='';gate();await pull(true);
+  if(!S.me){go('set');toast('Toque no seu nome em "Quem sou eu?".')}else render()}
+ catch(e){const m=e.message||'Falha ao entrar.';$('#gerr').textContent=m;toast(m)}}
+function gate(){$('#gate').classList.toggle('on',FIXED&&!S.sync.refresh)}
+$('#gform').addEventListener('submit',e=>{e.preventDefault();login()});
+function logout(){tok='';tokExp=0;Object.assign(S.sync,{refresh:'',uid:'',status:''});save(false);renderSet();gate();toast('Você saiu da conta.')}
 function merge(r){
  const del=new Set([...S.del,...(r.del||[])]);
  const map=new Map();[...S.books,...(r.books||[])].forEach(b=>{if(del.has(b.id))return;const o=map.get(b.id);if(!o||b.ts>=o.ts)map.set(b.id,b)});
@@ -485,7 +506,7 @@ setInterval(()=>{if(!document.hidden)pull()},12000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();if(view==='race')startLoop()}});
 
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-render();pull();
+gate();render();pull();
 </script>
 </body>
 </html>
