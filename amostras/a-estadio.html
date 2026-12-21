@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Corrida literária, opção estádio</title>
+<meta name="claude:search" content="Amostra de design para um app de disputa de leitura entre duas pessoas em 2027. A corrida acontece numa pista de atletismo oval vista de cima, com dois corredores, placar de estádio, parciais por mês e um replay do ano. Visual noturno em violeta e verde-limão. Também chamada de opção estádio ou pista.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Direção: noite de estádio. Pista violeta (como as pistas olímpicas recentes), raias brancas, placar em LED.
+   Layout: uma pista oval grande no topo, tudo o mais é cronometragem em tabelas de parciais. */
+:root{--night:#14122b;--track:#6d4fd0;--track2:#5a3fb8;--turf:#1d3a34;--chalk:#f3f1ff;--mut:#a9a3d6;--a:#c8f23a;--b:#ff7a59;--led:#ffd25a;
+ --display:"Big Shoulders Display","Arial Narrow",system-ui,sans-serif;--body:"Barlow",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--night);color:var(--chalk);font-family:var(--body);font-size:16px;line-height:1.4}
+body{background:radial-gradient(120% 60% at 50% -10%,#2a2368,#14122b 60%);min-height:100%}
+main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+.board{background:#07060f;border:1px solid #2c2754;border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-family:var(--display);text-transform:uppercase;color:var(--led);letter-spacing:.06em}
+.board .t{font-size:22px;font-weight:800}.board .d{font-size:16px;font-weight:600;color:#ffd25a99}
+.board b{color:var(--led)}
+.stage{position:relative;margin-top:12px}
+.stage svg{width:100%;height:auto;display:block}
+.lcd{font-family:var(--display);font-weight:900}
+.hud{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.pl{border-radius:14px;padding:12px 14px;background:#1d1a42;border:1px solid #302a66;position:relative;overflow:hidden}
+.pl::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.pl .nm{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between}
+.pl .n{font-family:var(--display);font-weight:900;font-size:68px;line-height:.9;color:var(--c);font-variant-numeric:tabular-nums}
+.pl .s{font-size:13px;color:var(--mut)}
+.ctl{display:flex;gap:10px;align-items:center;margin-top:14px;background:#1d1a42;border:1px solid #302a66;border-radius:14px;padding:10px 12px}
+.ctl button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--a);color:#14122b;font-size:18px;font-weight:700;cursor:pointer}
+.ctl .mid{flex:1;min-width:0}
+.ctl .lbl{display:flex;justify-content:space-between;font-family:var(--display);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:15px}
+.ctl .lbl span:last-child{color:var(--mut)}
+input[type=range]{width:100%;margin:6px 0 0;accent-color:var(--a);height:28px;background:none}
+h2{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:30px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+h2 span{font-family:var(--body);font-weight:500;letter-spacing:0;text-transform:none;font-size:13px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-family:var(--display);font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:13px;color:var(--mut);text-align:right;padding:0 0 8px}
+td{padding:9px 0;border-top:1px solid #2c2754;text-align:right;font-weight:500}
+th:first-child,td:first-child{text-align:left}
+td:first-child{font-family:var(--display);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:17px}
+td.gap{font-family:var(--display);font-weight:800;font-size:17px}
+.up{color:var(--a)}.dn{color:var(--b)}.eq{color:var(--mut)}
+.photo{display:grid;gap:8px}
+.card{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;background:#1d1a42;border:1px solid #302a66;border-radius:12px;padding:10px 12px}
+.bib{width:44px;height:34px;border-radius:5px;background:#fff;color:#111;font-family:var(--display);font-weight:900;font-size:22px;display:grid;place-items:center;border-bottom:4px solid var(--c)}
+.card b{display:block;font-weight:600;line-height:1.2}.card small{color:var(--mut)}
+.card .pg{font-family:var(--display);font-weight:800;font-size:20px;color:var(--mut)}
+.tabs{position:sticky;bottom:0;margin:26px -16px 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(transparent,#14122b 40%);display:flex;gap:8px}
+.tabs button{flex:1;border:1px solid #302a66;background:#1d1a42;color:var(--chalk);border-radius:12px;padding:13px 0;font-family:var(--display);font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:15px}
+.tabs button.go{background:var(--a);color:#14122b;border-color:var(--a)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+ <div class="board"><span class="t">Corrida literária 2027</span><span class="d" id="dd">Dia 275</span></div>
+
+ <div class="stage">
+  <svg id="svg" viewBox="0 0 360 250" role="img" aria-label="Pista de atletismo com os dois corredores">
+   <defs>
+    <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d5fe0"/><stop offset="1" stop-color="#5a3fb8"/></linearGradient>
+    <pattern id="chk" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#fff"/><rect x="4" y="4" width="4" height="4" fill="#fff"/><rect x="4" width="4" height="4" fill="#111"/><rect y="4" width="4" height="4" fill="#111"/></pattern>
+   </defs>
+   <path id="outer" fill="url(#tg)" stroke="#3d2a8e" stroke-width="2"/>
+   <path id="inner" fill="#17332d" stroke="#fff" stroke-width="2" stroke-opacity=".9"/>
+   <path id="l1" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>
+   <path id="l2" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>
+   <path id="lane1" fill="none" stroke="none"/><path id="lane2" fill="none" stroke="none"/>
+   <rect id="finish" width="5" height="44" fill="url(#chk)"/>
+   <g id="ticks"></g>
+   <text id="cA" class="lcd" text-anchor="middle" font-size="78" fill="var(--a)"></text>
+   <text id="cB" class="lcd" text-anchor="middle" font-size="78" fill="var(--b)"></text>
+   <text id="vs" class="lcd" text-anchor="middle" font-size="13" fill="#a9a3d6" letter-spacing="3">LIVROS</text>
+   <g id="rA"><circle r="11" fill="var(--a)" stroke="#14122b" stroke-width="3"/><text class="lcd" y="5" text-anchor="middle" font-size="15" fill="#14122b">E</text></g>
+   <g id="rB"><circle r="11" fill="var(--b)" stroke="#14122b" stroke-width="3"/><text class="lcd" y="5" text-anchor="middle" font-size="15" fill="#14122b">R</text></g>
+  </svg>
+ </div>
+
+ <div class="hud">
+  <div class="pl" style="--c:var(--a)"><div class="nm"><span>Eu</span><span id="pA"></span></div><div class="n" id="nA">0</div><div class="s" id="sA"></div></div>
+  <div class="pl" style="--c:var(--b)"><div class="nm"><span>Rival</span><span id="pB"></span></div><div class="n" id="nB">0</div><div class="s" id="sB"></div></div>
+ </div>
+
+ <div class="ctl">
+  <button id="play" aria-label="Reproduzir replay do ano">▶</button>
+  <div class="mid"><div class="lbl"><span id="rd">Replay do ano</span><span>meta 52</span></div><input id="sl" type="range" min="1" max="275" value="275" aria-label="Dia do ano"></div>
+ </div>
+
+ <h2>Parciais <span>livros terminados por mês</span></h2>
+ <table id="split"></table>
+
+ <h2>Chegadas recentes <span>photo finish</span></h2>
+ <div class="photo" id="photo"></div>
+
+ <div class="tabs"><button>Pista</button><button>Estante</button><button>Placar</button><button class="go">+ Livro</button></div>
+</main>
+<script>
+const GOAL=52,TODAY=275,L=22; // L: lado reto da pista
+const A=[4,38,45,73,94,115,121,152,166,181,201,232,251,270],B=[20,50,107,125,186,243];
+const T=[['Duna','Frank Herbert','A',270,'1984',null],['Sapiens','Y. N. Harari','B',243,'',null],['Neuromancer','W. Gibson','A',251,'',null],['Hábitos Atômicos','J. Clear','A',232,'',null],['Mindset','C. Dweck','B',186,'',null]];
+const pg=[480,610,420,330,260];
+const MAB=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],MS=[0,31,59,90,120,151,181,212,243,273,304,334,365];
+const $=i=>document.getElementById(i);
+/* pista: estádio com raias de raio r (centro em 180,125) */
+const cx=180,cy=125,S=58;
+const stad=(r,d=1)=>`M${cx-S},${cy+r}L${cx+S},${cy+r}A${r},${r} 0 0 0 ${cx+S},${cy-r}L${cx-S},${cy-r}A${r},${r} 0 0 0 ${cx-S},${cy+r}Z`;
+const rOut=108,rIn=56;
+$('outer').setAttribute('d',stad(rOut));$('inner').setAttribute('d',stad(rIn));
+$('l1').setAttribute('d',stad(rIn+18));$('l2').setAttribute('d',stad(rIn+36));
+const rA=rIn+9,rB=rIn+27,rC=rIn+45;
+$('lane1').setAttribute('d',`M${cx},${cy+rA}L${cx+S},${cy+rA}A${rA},${rA} 0 0 0 ${cx+S},${cy-rA}L${cx-S},${cy-rA}A${rA},${rA} 0 0 0 ${cx-S},${cy+rA}L${cx},${cy+rA}`);
+$('lane2').setAttribute('d',`M${cx},${cy+rB}L${cx+S},${cy+rB}A${rB},${rB} 0 0 0 ${cx+S},${cy-rB}L${cx-S},${cy-rB}A${rB},${rB} 0 0 0 ${cx-S},${cy+rB}L${cx},${cy+rB}`);
+// linha de chegada no começo da reta de baixo
+const f=$('finish');f.setAttribute('x',cx-2.5);f.setAttribute('y',cy+rIn+1);
+// marcas de 13/26/39 livros
+const l1=$('lane1'),len1=l1.getTotalLength(),l2=$('lane2'),len2=l2.getTotalLength();
+let tk='';[.25,.5,.75].forEach((q,i)=>{const p=l1.getPointAtLength(len1*q),p2=l2.getPointAtLength(len2*q);const a=Math.atan2(p2.y-p.y,p2.x-p.x);const ox=Math.cos(a)*16,oy=Math.sin(a)*16;
+ tk+=`<text x="${p2.x+ox}" y="${p2.y+oy+3}" text-anchor="middle" font-size="10" fill="#cfc8ff" font-family="Barlow" font-weight="600">${GOAL*q}</text>`});$('ticks').innerHTML=tk;
+function place(el,lane,len,frac){const p=lane.getPointAtLength(len*Math.min(.999,frac));el.setAttribute('transform',`translate(${p.x},${p.y})`)}
+const cum=(arr,d)=>arr.filter(x=>x<=d).length;
+function dateOf(d){let m=11;while(MS[m]>=d)m--;return`${d-MS[m]}/${m+1}`}
+function draw(d){const a=cum(A,d),b=cum(B,d);
+ // corredor de dentro e de fora trocam de raia conforme quem lidera? não: cada um tem sua raia
+ place($('rA'),l1,len1,a/GOAL);place($('rB'),l2,len2,b/GOAL);
+ $('nA').textContent=a;$('nB').textContent=b;
+ $('cA').textContent=a;$('cB').textContent=b;
+ $('cA').setAttribute('x',cx-38);$('cB').setAttribute('x',cx+38);$('cA').setAttribute('y',cy+14);$('cB').setAttribute('y',cy+14);
+ $('vs').setAttribute('x',cx);$('vs').setAttribute('y',cy+36);
+ $('dd').textContent=d===TODAY?`Dia ${d} de 365`:`Replay · ${dateOf(d)}`;
+ $('pA').textContent=Math.round(a/GOAL*100)+'%';$('pB').textContent=Math.round(b/GOAL*100)+'%';
+ const df=a-b;$('sA').textContent=df>0?`Lidera por ${df}`:df<0?`Atrás por ${-df}`:'Empate';$('sB').textContent=df<0?`Lidera por ${-df}`:df>0?`Atrás por ${df}`:'Empate';
+ $('rd').textContent=d===TODAY?'Replay do ano':`${dateOf(d)} de 2027`}
+const sl=$('sl');sl.addEventListener('input',()=>{stop();draw(+sl.value)});
+let raf=0;function stop(){cancelAnimationFrame(raf);raf=0;$('play').textContent='▶'}
+$('play').addEventListener('click',()=>{if(raf){stop();return}
+ $('play').textContent='❚❚';const t0=performance.now(),dur=9000,from=+sl.value>=TODAY-1?1:+sl.value;
+ const step=t=>{const k=Math.min(1,(t-t0)/dur),d=Math.round(from+(TODAY-from)*k);sl.value=d;draw(d);if(k<1)raf=requestAnimationFrame(step);else stop()};raf=requestAnimationFrame(step)});
+// parciais
+let h='<tr><th>Mês</th><th>Eu</th><th>Rival</th><th>Dif.</th></tr>';
+for(let m=0;m<10;m++){const a=A.filter(x=>x>MS[m]&&x<=MS[m+1]).length,b=B.filter(x=>x>MS[m]&&x<=MS[m+1]).length,d=a-b;
+ h+=`<tr><td>${MAB[m]}</td><td>${a}</td><td>${b}</td><td class="gap ${d>0?'up':d<0?'dn':'eq'}">${d>0?'+'+d:d<0?d:'='}</td></tr>`}
+$('split').innerHTML=h;
+$('photo').innerHTML=T.map((t,i)=>`<div class="card" style="--c:var(--${t[2]==='A'?'a':'b'})"><div class="bib">${t[2]==='A'?'E':'R'}</div><div><b>${t[0]}</b><small>${t[1]} · ${dateOf(t[3])}</small></div><span class="pg">${pg[i]}p</span></div>`).join('');
+draw(TODAY);
+</script>
+</body>
+</html>
