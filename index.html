@@ -157,7 +157,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let S=load();
 let view='race', who=null, rate=0, editing=null, popId=null, shelfF='all';
 
-function def(){return{v:3,goal:52,players:[{id:'a',name:'Lili',color:'blue'},{id:'b',name:'Lulu',color:'magenta'}],books:[],del:[],upd:0,sync:{url:'',room:''}}}
+function def(){return{v:3,goal:52,players:[{id:'a',name:'Lili',color:'blue'},{id:'b',name:'Lulu',color:'magenta'}],books:[],del:[],upd:0,sync:{url:'',room:'',apiKey:'',email:'',refresh:'',uid:''}}}
 function fixColors(d){d.players.forEach((p,i)=>{if(!COLORS.includes(p.color))p.color=i?'magenta':'blue'});return d}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.players)return fixColors(Object.assign(def(),s))}catch(e){}return def()}
 function save(push=true){S.upd=Date.now();localStorage.setItem(KEY,JSON.stringify(S));if(push)schedulePush()}
@@ -342,11 +342,15 @@ function renderSet(){
  <div style="height:12px"></div>
  ${S.players.map(pl).join('')}
  <div class="card"><h3>META DO ANO</h3><label for="goal">LIVROS POR PESSOA</label><input id="goal" type="number" inputmode="numeric" value="${S.goal}" min="1" max="500"><p class="hint">Define o tamanho da pista. 52 equivale a um livro por semana.</p></div>
- <div class="card"><h3><span class="sync ${sy.status||''}" id="sdot"></span>MULTIPLAYER</h3>
-  <p class="hint">Sem isso, cada aparelho guarda só os próprios dados. Crie um Firebase Realtime Database gratuito em modo de teste, cole a URL abaixo e use o mesmo código de sala nos dois celulares.</p>
+ <div class="card"><h3><span class="sync ${sy.status||''}" id="sdot"></span>CONTA E MULTIPLAYER</h3>
+  <p class="hint">Cada pessoa entra com a própria conta e os livros sincronizam entre os celulares. O passo a passo do Firebase está no README do projeto.</p>
   <label for="surl">URL DO BANCO</label><input id="surl" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" value="${esc(sy.url)}" autocapitalize="off" autocorrect="off">
+  <label for="skey">CHAVE DE API DA WEB</label><input id="skey" placeholder="AIza..." value="${esc(sy.apiKey)}" autocapitalize="off" autocorrect="off">
   <label for="sroom">CODIGO DA SALA</label><input id="sroom" placeholder="ex: lilivslulu" value="${esc(sy.room)}" autocapitalize="off" autocorrect="off">
-  <button class="btn sec2" id="ssave">CONECTAR E SINCRONIZAR</button></div>
+  ${sy.refresh?`<p class="hint" style="margin-top:12px">Conectado como <b style="color:var(--ink)">${esc(sy.email)}</b></p><button class="btn sec2" id="ssave">SINCRONIZAR AGORA</button><button class="btn red" id="slogout">SAIR DA CONTA</button>`
+  :`<label for="semail">E-MAIL</label><input id="semail" type="email" autocomplete="username" autocapitalize="off" autocorrect="off" value="${esc(sy.email)}">
+  <label for="spass">SENHA</label><input id="spass" type="password" autocomplete="current-password">
+  <button class="btn" id="slogin">ENTRAR</button><p class="hint">Sem chave de API, o app usa o modo simples (só URL e código da sala).</p>`}</div>
  <div class="card"><h3>DADOS</h3>
   <button class="btn sec2" id="exp">EXPORTAR BACKUP</button>
   <button class="btn sec2" id="imp">IMPORTAR BACKUP</button><input type="file" id="impf" accept=".json" hidden>
@@ -403,14 +407,16 @@ document.addEventListener('click',e=>{
  if(t.id==='f-x')return closeSheet();
  if(t.id==='f-ok')return submitBook();
  if(t.id==='f-del'){if(confirm('Excluir este livro?')){S.books=S.books.filter(b=>b!==editing);S.del.push(editing.id);save();closeSheet();render()}return}
- if(t.dataset.me){S.me=t.dataset.me;who=S.me;save(false);return renderSet()}
+ if(t.dataset.me){S.me=t.dataset.me;who=S.me;save(false);if(S.sync.uid&&S.sync.refresh)api('/people/'+S.sync.uid,'PUT',S.me).catch(()=>{});return renderSet()}
  if(t.dataset.w){who=t.dataset.w;document.querySelectorAll('.wb').forEach(b=>b.classList.toggle('on',b.dataset.w===who));return}
  if(t.dataset.s){rate=rate===+t.dataset.s?0:+t.dataset.s;document.querySelectorAll('#stars button').forEach(i=>i.classList.toggle('on',+i.dataset.s<=rate));return}
  if(t.dataset.f){shelfF=t.dataset.f;return renderShelf()}
  if(t.dataset.id&&t.classList.contains('row'))return openSheet(t.dataset.id);
  if(t.dataset.c){P(t.dataset.p).color=t.dataset.c;save();return renderSet()}
- if(t.id==='ssave'){S.sync.url=$('#surl').value.trim().replace(/\/+$/,'');S.sync.room=$('#sroom').value.trim().replace(/[^\w-]/g,'');save(false);pull(true);return}
- if(t.id==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='lilivslulu-'+today()+'.json';a.click();return}
+ if(t.id==='slogin')return login();
+ if(t.id==='slogout')return logout();
+ if(t.id==='ssave'){readForm();save(false);pull(true);return}
+ if(t.id==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,sync:undefined},null,1)],{type:'application/json'}));a.download='lilivslulu-'+today()+'.json';a.click();return}
  if(t.id==='imp')return $('#impf').click();
  if(t.id==='demo'){if(confirm('Isso substitui os dados atuais por exemplos. Continuar?'))demo();return}
  if(t.id==='reset'){if(confirm('Apagar todos os livros e ajustes deste aparelho?')){S=def();save();render()}return}
@@ -418,7 +424,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.k){P(t.dataset.p)[t.dataset.k]=t.value||'?';save()}
  if(t.id==='goal'){S.goal=Math.max(1,+t.value||52);save()}
- if(t.id==='impf'){const f=t.files[0];if(!f)return;f.text().then(x=>{try{const d=JSON.parse(x);if(!d.players||!d.books)throw 0;S=fixColors(Object.assign(def(),d));save();render();toast('Backup importado.')}catch(_){toast('Arquivo inválido.')}})}
+ if(t.id==='impf'){const f=t.files[0];if(!f)return;f.text().then(x=>{try{const d=JSON.parse(x);if(!d.players||!d.books)throw 0;S=fixColors(Object.assign(def(),d,{sync:S.sync,me:S.me}));save();render();toast('Backup importado.')}catch(_){toast('Arquivo inválido.')}})}
 });
 
 function demo(){
@@ -428,10 +434,33 @@ function demo(){
   S.books.push({id:'d'+i,ts:ts++,p,title:t,author:'',pages:150+(hash(t)%450),rating:(hash(t)%5)+1,date:`${YEAR}-${String(m+1).padStart(2,'0')}-${d}`})});
  save();render();toast('Exemplo carregado. Para apagar, use "Apagar tudo".')}
 
-/* ---------- sincronização (Firebase Realtime Database, REST) ---------- */
-let pushT=0,busy=false;
-const base=()=>S.sync.url&&S.sync.room?`${S.sync.url}/rooms/${S.sync.room}.json`:null;
+/* ---------- sincronização (Firebase Realtime Database + login por e-mail/senha via REST) ---------- */
+let pushT=0,busy=false,tok='',tokExp=0;
+const useAuth=()=>!!S.sync.apiKey;
+const ready=()=>S.sync.url&&S.sync.room&&(!useAuth()||S.sync.refresh);
 function setSync(st){S.sync.status=st;const d=$('#sdot');if(d)d.className='sync '+st}
+async function token(){
+ if(!useAuth())return'';
+ if(tok&&Date.now()<tokExp-60000)return tok;
+ if(!S.sync.refresh)throw new Error('login');
+ const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(S.sync.apiKey)}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(S.sync.refresh)});
+ const j=await r.json();if(!r.ok)throw new Error('login');
+ tok=j.id_token;tokExp=Date.now()+(+j.expires_in||3600)*1000;S.sync.refresh=j.refresh_token||S.sync.refresh;localStorage.setItem(KEY,JSON.stringify(S));return tok}
+async function api(sub,method,body){
+ const t=await token(),url=`${S.sync.url}/rooms/${S.sync.room}${sub}.json${t?'?auth='+encodeURIComponent(t):''}`;
+ return fetch(url,{method,cache:'no-store',body:body===undefined?undefined:JSON.stringify(body)})}
+const AUTHERR={INVALID_LOGIN_CREDENTIALS:'E-mail ou senha incorretos.',EMAIL_NOT_FOUND:'E-mail ou senha incorretos.',INVALID_PASSWORD:'E-mail ou senha incorretos.',OPERATION_NOT_ALLOWED:'Ative o login por e-mail/senha no Firebase.',TOO_MANY_ATTEMPTS_TRY_LATER:'Muitas tentativas. Tente de novo mais tarde.',USER_DISABLED:'Esta conta está desativada.'};
+function readForm(){S.sync.url=$('#surl').value.trim().replace(/\/+$/,'');S.sync.apiKey=$('#skey').value.trim();S.sync.room=$('#sroom').value.trim().replace(/[^\w-]/g,'')}
+async function login(){
+ readForm();const email=$('#semail').value.trim().toLowerCase(),pw=$('#spass').value;
+ if(!S.sync.url||!S.sync.room||!S.sync.apiKey||!email||!pw){toast('Preencha URL, chave, sala, e-mail e senha.');return}
+ try{const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(S.sync.apiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pw,returnSecureToken:true})});
+  const j=await r.json();if(!r.ok){const m=(j.error&&j.error.message||'').split(' ')[0];throw new Error(AUTHERR[m]||(/API key/i.test(j.error&&j.error.message||'')?'Chave de API inválida.':'Não foi possível entrar.'))}
+  tok=j.idToken;tokExp=Date.now()+(+j.expiresIn||3600)*1000;Object.assign(S.sync,{refresh:j.refreshToken,uid:j.localId,email});save(false);
+  try{const p=await api('/people/'+S.sync.uid,'GET');if(p.ok){const v=await p.json();if(v&&P(v))S.me=v;else if(S.me&&P(S.me))await api('/people/'+S.sync.uid,'PUT',S.me)}}catch(_){}
+  save(false);await pull(true);renderSet()}
+ catch(e){toast(e.message||'Falha ao entrar.')}}
+function logout(){tok='';tokExp=0;Object.assign(S.sync,{refresh:'',uid:'',status:''});save(false);renderSet();toast('Você saiu da conta.')}
 function merge(r){
  const del=new Set([...S.del,...(r.del||[])]);
  const map=new Map();[...S.books,...(r.books||[])].forEach(b=>{if(del.has(b.id))return;const o=map.get(b.id);if(!o||b.ts>=o.ts)map.set(b.id,b)});
@@ -440,16 +469,18 @@ function merge(r){
  if((r.upd||0)>S.upd&&r.players){S.players=r.players;fixColors(S);S.goal=r.goal||S.goal;ch=true}
  S.books=books;S.del=delArr;return ch}
 async function pull(manual){
- const u=base();if(!u||busy)return;busy=true;
- try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;const rem=await r.json()||{};
+ if(busy)return;
+ if(S.sync.url&&S.sync.room&&useAuth()&&!S.sync.refresh){setSync('err');if(manual)toast('Entre na conta para sincronizar.');return}
+ if(!ready())return;busy=true;
+ try{const r=await api('','GET');if(r.status===401||r.status===403)throw new Error('perm');if(!r.ok)throw 0;const rem=await r.json()||{};
   const ch=merge(rem);localStorage.setItem(KEY,JSON.stringify(S));
   const out={players:S.players,goal:S.goal,books:S.books,del:S.del,upd:Math.max(S.upd,rem.upd||0)};
   if(JSON.stringify(out.books)!==JSON.stringify(rem.books||[])||out.upd!==rem.upd||JSON.stringify(out.players)!==JSON.stringify(rem.players)||JSON.stringify(out.del)!==JSON.stringify(rem.del||[])){
-   const w=await fetch(u,{method:'PUT',body:JSON.stringify(out)});if(!w.ok)throw 0}
+   const w=await api('','PATCH',out);if(!w.ok)throw new Error('perm')}
   setSync('ok');if(ch&&!document.querySelector('.ov.on')&&view!=='set')render();if(manual)toast('Sincronizado.')}
- catch(e){setSync('err');if(manual)toast('Falha ao sincronizar. Confira a URL e as regras do banco.')}
+ catch(e){setSync('err');if(manual)toast(e&&e.message==='login'?'Entre na conta para sincronizar.':e&&e.message==='perm'?'Sem permissão. Confira o e-mail e as regras do banco.':'Falha ao sincronizar. Confira a URL e as regras do banco.')}
  busy=false}
-function schedulePush(){clearTimeout(pushT);if(base())pushT=setTimeout(()=>pull(),600)}
+function schedulePush(){clearTimeout(pushT);if(ready())pushT=setTimeout(()=>pull(),600)}
 setInterval(()=>{if(!document.hidden)pull()},12000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();if(view==='race')startLoop()}});
 
