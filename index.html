@@ -165,7 +165,7 @@ const COLORS=Object.keys(CMAP);
 const MABBR=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const MFULL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const CFG={url:'',apiKey:'',room:''};
+const CFG={url:'https://lilivsluluc-default-rtdb.firebaseio.com',apiKey:'AIzaSyBVx_obx0IlDYAhp3T8fM_10aiynjLuA-Y',room:'livinhacat'};
 const FIXED=!!(CFG.url&&CFG.apiKey&&CFG.room);
 let S=load();
 if(FIXED)Object.assign(S.sync,CFG);
