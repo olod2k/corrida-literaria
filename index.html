@@ -66,7 +66,7 @@ th+th{padding-left:10px}td:first-child{white-space:nowrap}
 td.w{color:var(--yel)}td.lbl{color:var(--mut);font-size:20px;text-align:center}
 .hl{display:inline-block;width:10px;height:10px;background:var(--c);margin-right:8px}
 .log div,.row{display:flex;align-items:center;gap:12px;padding:7px 0;border:0;border-top:3px dotted var(--line);background:none;width:100%;text-align:left}
-.log div:first-child,.list>.row:first-child{border-top:0}
+.log div:first-child{border-top:0}
 .row .sp{flex:none;width:8px;align-self:stretch;background:var(--c)}
 .row .tx{flex:1;min-width:0}
 .row .t{font-size:24px;line-height:1.05;overflow-wrap:anywhere}
@@ -144,24 +144,81 @@ input:focus{border-color:var(--yel)}
 .gate img{display:block;width:112px;height:112px;margin:0 auto 18px;image-rendering:pixelated}
 .gate h1{font-family:var(--px);font-weight:400;font-size:15px;color:var(--yel);text-align:center;line-height:1.7}
 .gate .err{color:var(--red);text-align:center;min-height:26px;margin-top:10px}
+.d{display:none}
+/* ---------- computador (telas largas): menu lateral, pista panorâmica, blocos lado a lado ---------- */
+@media(min-width:1000px){
+ :root{--side:224px}
+ .d{display:revert}
+ main{padding:26px max(32px,calc((100% - var(--side) - 1240px)/2)) 40px calc(var(--side) + max(32px,(100% - var(--side) - 1240px)/2));scrollbar-color:var(--dim) var(--bg)}
+ h2{font-size:13px;min-height:24px;align-items:center}h2 span{font-size:21px}
+ nav{top:0;right:auto;width:var(--side);padding:24px 16px 18px;border-top:0;border-right:4px solid var(--line);display:flex;flex-direction:column}
+ nav .logo{margin:0 0 24px;text-align:center;font-family:var(--px);font-size:12px;line-height:1.8;color:var(--yel)}
+ nav .logo img{display:block;width:96px;height:96px;margin:0 auto 10px;image-rendering:pixelated}
+ nav div{display:flex;flex-direction:column;align-items:stretch;gap:6px;height:auto;width:100%;margin:0}
+ nav button{height:auto;min-height:46px;padding:6px 14px;text-align:left;font-size:25px;border:3px solid transparent}
+ nav button.on{background:var(--panel);border-color:var(--line)}
+ nav button.on::before{top:0;bottom:0;left:0;right:auto;width:6px;height:auto}
+ nav button.add{order:-1;display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;margin-bottom:12px;border:4px solid var(--yel);background:#1c1800;color:var(--yel);font-family:var(--px);font-size:11px;box-shadow:0 0 18px #ffe14d33}
+ nav button.add i{width:auto;height:auto;margin:0;border:0;background:none;box-shadow:none;font-size:16px}
+ nav button.add:active i{transform:none}
+ nav .keys{margin-top:auto;font-size:19px;color:var(--mut);line-height:1.35}
+ kbd{font:inherit;color:var(--ink);border:2px solid var(--dim);padding:0 6px}
+ /* pista */
+ #v-race .brand{display:none}
+ .top{margin-bottom:8px}.dayt{font-size:24px;text-align:left}
+ .yr{margin-bottom:16px}.yr i{height:8px}
+ .game{position:relative}
+ .hud{position:absolute;z-index:2;top:16px;left:26px;right:26px;margin:0}
+ .hud div:first-child{text-align:left}.hud div:last-child{text-align:right}
+ .hud small{font-size:25px}.hud b{font-size:26px}
+ .banner{margin-top:20px;font-size:17px}.sub{font-size:25px}
+ .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;align-items:start}
+ .b-log{grid-row:1/3}
+ /* estante: um jogador de cada lado, mês a mês */
+ .rows{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:0 40px}
+ .rows.vs .p0{grid-column:1}.rows.vs .p1{grid-column:2}
+ .mh{font-size:13px}
+ /* placar */
+ .sr{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;align-items:start}
+ .chart text{font-size:18px}
+ /* ajustes */
+ .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+ .cards .card{margin:0;padding:18px}
+ /* janelas */
+ .ov{align-items:center;padding-left:var(--side)}
+ .sheet{max-width:560px;border-bottom:4px solid var(--ink);padding:24px}
+ .toast{left:calc(50% + var(--side)/2);bottom:28px;font-size:24px}
+ .gate{display:none;place-items:center}.gate.on{display:grid}.gate form{width:400px;max-width:none}
+}
+@media(min-width:1280px){
+ .cols{grid-template-columns:1.15fr 1fr 1fr}.b-log{grid-row:auto}
+ .h-cmp{margin-top:6px}.sg{display:grid;grid-template-columns:3fr 2fr;gap:0 48px;align-items:start}.sr{display:block}
+}
+@media(hover:hover){
+ nav button:not(.on):not(.add):hover{color:var(--ink)}
+ button.row:hover{background:var(--panel)}
+ .chip:hover,.btn.sec2:hover,.wb:hover{border-color:var(--dim)}.chip.on:hover{border-color:var(--yel)}
+ .btn:not(.sec2):not(.red):hover,nav button.add:hover{background:#3a3200}
+ .btn.red:hover{background:#2a0f1c}
+}
 </style>
 </head>
 <body>
 <div class="toast" id="toast" role="status"></div>
 <main>
- <div class="warn" id="warn" hidden>Sem sincronizar. Seus livros estão salvos neste celular e serão enviados quando a conexão voltar.</div>
+ <div class="warn" id="warn" hidden>Sem sincronizar. Seus livros estão salvos neste aparelho e serão enviados quando a conexão voltar.</div>
  <section id="v-race" class="on"></section>
  <section id="v-shelf"></section>
  <section id="v-stats"></section>
  <section id="v-set"></section>
 </main>
-<nav><div>
+<nav><p class="logo d"><img src="icon.svg" alt="">LILI VS LULU<br>2027</p><div>
  <button data-v="race" class="on">PISTA</button>
  <button data-v="shelf">ESTANTE</button>
- <button class="add" id="fab" aria-label="Registrar livro"><i>+</i></button>
+ <button class="add" id="fab" aria-label="Registrar livro"><i>+</i><span class="d">NOVO LIVRO</span></button>
  <button data-v="stats">PLACAR</button>
  <button data-v="set">AJUSTES</button>
-</div></nav>
+</div><p class="keys d"><kbd>N</kbd> novo livro<br><kbd>1</kbd> a <kbd>4</kbd> trocar de tela</p></nav>
 <div class="gate" id="gate"><form id="gform">
  <img src="icon.svg" alt=""><h1>LILI VS LULU<br>2027</h1>
  <label for="semail">E-MAIL</label><input id="semail" type="email" autocomplete="username" autocapitalize="off" autocorrect="off">
@@ -177,6 +234,7 @@ const CMAP={blue:['#2ef2ff','#0a7f8a'],magenta:['#ff4fa3','#8a1f5c'],orange:['#f
 const COLORS=Object.keys(CMAP),CNAME={blue:'ciano',magenta:'rosa',orange:'laranja',aqua:'verde',violet:'roxo'};
 const MABBR=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const MFULL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const DESK=matchMedia('(min-width:1000px)');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CFG={url:'https://lilivsluluc-default-rtdb.firebaseio.com',apiKey:'AIzaSyBVx_obx0IlDYAhp3T8fM_10aiynjLuA-Y',room:'livinhacat'};
 const FIXED=!!(CFG.url&&CFG.apiKey&&CFG.room);
@@ -211,7 +269,7 @@ const dim=m=>new Date(YEAR,m+1,0).getDate();
 const mStart=m=>Math.round((Date.UTC(YEAR,m,1)-Date.UTC(YEAR,0,1))/864e5)+1;
 
 /* ---------- cena de pixel art (canvas) ---------- */
-const SW=320,SH=200,SKY=['#1a0b3d','#2b1160','#4a1a7a','#7a2a8c','#b83a8f','#ff5f7e','#ff9a5a'];
+let SW=320;const SH=200,SKY=['#1a0b3d','#2b1160','#4a1a7a','#7a2a8c','#b83a8f','#ff5f7e','#ff9a5a'];
 let SC={prog:[0,0],cols:[CMAP.blue,CMAP.magenta],names:['A','B']},ctx=null,raf=0;
 function sprite(x,y,col,dark,t,happy){
  const u=3,s=Math.floor(t/110)%2;
@@ -227,9 +285,9 @@ function mountains(off,col,base,h,seed){ctx.fillStyle=col;ctx.beginPath();ctx.mo
 function frame(t){
  if(!ctx)return;const sp=reduce?0:t/16;
  for(let i=0;i<SKY.length;i++){ctx.fillStyle=SKY[i];ctx.fillRect(0,i*14,SW,14)}
- ctx.fillStyle='#ffe14d';ctx.beginPath();ctx.arc(236,70,30,0,7);ctx.fill();
- ctx.fillStyle='#ff5f7e';for(let i=0;i<5;i++)ctx.fillRect(200,60+i*8,72,2+i);
- ctx.fillStyle='#fff';for(let i=0;i<14;i++){const x=(i*47)%SW,y=(i*29)%50;if((Math.floor(t/400)+i)%3)ctx.fillRect(x,y,2,2)}
+ ctx.fillStyle='#ffe14d';ctx.beginPath();const sx=SW>320?SW*.67:236;ctx.arc(sx,70,30,0,7);ctx.fill();
+ ctx.fillStyle='#ff5f7e';for(let i=0;i<5;i++)ctx.fillRect(sx-36,60+i*8,72,2+i);
+ ctx.fillStyle='#fff';for(let i=0;i<SW/23;i++){const x=(i*47)%SW,y=(i*29)%50;if((Math.floor(t/400)+i)%3)ctx.fillRect(x,y,2,2)}
  mountains(sp*.15,'#3a1766',112,40,.2);mountains(sp*.4,'#230d44',122,30,.7);
  ctx.fillStyle='#14102e';ctx.fillRect(0,112,SW,SH-112);
  ctx.fillStyle='#ff4fa3';ctx.fillRect(0,112,SW,3);ctx.fillStyle='#2ef2ff';ctx.fillRect(0,SH-3,SW,3);
@@ -245,9 +303,11 @@ function frame(t){
 function startLoop(){cancelAnimationFrame(raf);raf=0;const c=$('#cv');if(!c)return;ctx=c.getContext('2d');frame(performance.now());if(reduce)return;
  const loop=t=>{if(view!=='race'||document.hidden||!document.body.contains(c)){raf=0;return}frame(t);raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
 
+const ADD=()=>DESK.matches?'Clique em NOVO LIVRO':'Toque no +';
 /* ---------- PISTA ---------- */
 function renderRace(){
  const [A,B]=S.players,a=mine(A.id).length,b=mine(B.id).length,n=now();
+ SW=DESK.matches?640:320;
  const lead=a===b?null:a>b?A:B,diff=Math.abs(a-b),left=TOT-n.d;
  SC={prog:[a/S.goal,b/S.goal],cols:[CMAP[A.color],CMAP[B.color]],names:[na((A.name||'?').toUpperCase()),na((B.name||'?').toUpperCase())]};
  const yr=MABBR.map((_,m)=>{const f=(n.d-mStart(m)+1)/dim(m);return`<i class="${f>=1?'on':f>0?'half':''}"></i>`}).join('');
@@ -270,17 +330,17 @@ function renderRace(){
  $('#v-race').innerHTML=`
  <div class="top"><div class="brand">${up(A)} VS ${up(B)}<br>${YEAR}</div><div class="dayt">${dayTxt}</div></div>
  <div class="yr" aria-hidden="true">${yr}</div>
- <div class="hud">
+ <div class="game"><div class="hud">
   <div style="${cv(A)}"><small>1UP ${up(A)}</small><b class="${popId===A.id?'pop':''}">${z5(a)}</b></div>
   <div><small>META</small><b>${z5(S.goal)}</b></div>
   <div style="${cv(B)}"><small>2UP ${up(B)}</small><b class="${popId===B.id?'pop':''}">${z5(b)}</b></div></div>
- <div class="screen"><canvas id="cv" width="${SW}" height="${SH}" aria-label="Corrida entre ${esc(A.name)} e ${esc(B.name)}: ${a} a ${b}"></canvas></div>
+ <div class="screen"><canvas id="cv" width="${SW}" height="${SH}" aria-label="Corrida entre ${esc(A.name)} e ${esc(B.name)}: ${a} a ${b}"></canvas></div></div>
  <div class="banner">${bn}</div><div class="sub">${sub}</div>
- <h2>ULTIMAS JOGADAS</h2><div class="log">${log||'<div class="empty">Nenhum livro ainda. Toque no + para inserir a primeira ficha.</div>'}</div>
- <h2>FASES <span>1 por mês</span></h2><div class="stages">${stg}</div>
- <div class="lg"><span style="${cv(A)}"><i></i>${esc(A.name)} venceu o mês</span><span style="${cv(B)}"><i></i>${esc(B.name)} venceu o mês</span><span style="--c:var(--yel)"><i></i>Empate</span></div>
- <h2>RITMO <span>${n.st==='on'&&n.d>=14||n.st==='after'?'em livros':'previsão a partir de 14/01'}</span></h2>
- <table><tr><th></th><th>POR MÊS</th><th>P/ META</th><th>${n.st==='after'?'TOTAL':'PREVISÃO'}</th></tr>${prow(A)}${prow(B)}</table>`;
+ <div class="cols"><div class="b-log"><h2>ULTIMAS JOGADAS</h2><div class="log">${log||`<div class="empty">Nenhum livro ainda. ${ADD()} para inserir a primeira ficha.</div>`}</div></div>
+ <div><h2>FASES <span>1 por mês</span></h2><div class="stages">${stg}</div>
+ <div class="lg"><span style="${cv(A)}"><i></i>${esc(A.name)} venceu o mês</span><span style="${cv(B)}"><i></i>${esc(B.name)} venceu o mês</span><span style="--c:var(--yel)"><i></i>Empate</span></div></div>
+ <div><h2>RITMO <span>${n.st==='on'&&n.d>=14||n.st==='after'?'em livros':'previsão a partir de 14/01'}</span></h2>
+ <table><tr><th></th><th>POR MÊS</th><th>P/ META</th><th>${n.st==='after'?'TOTAL':'PREVISÃO'}</th></tr>${prow(A)}${prow(B)}</table></div></div>`;
  popId=null;startLoop();
 }
 
@@ -290,29 +350,29 @@ function renderShelf(){
  const chips=`<div class="seg"><button class="chip ${shelfF==='all'?'on':''}" data-f="all">TODOS ${S.books.length}</button>${S.players.map(p=>`<button class="chip ${shelfF===p.id?'on':''}" data-f="${p.id}">${up(p)} ${S.books.filter(b=>b.p===p.id).length}</button>`).join('')}</div>`;
  let html='',last='';
  list.forEach(b=>{const p=P(b.p)||S.players[0],k=b.date.slice(0,7);
-  if(k!==last){last=k;html+=`<div class="mh"><span>${na(MFULL[+k.slice(5)-1].toUpperCase())} ${k.slice(0,4)}</span><span>${list.filter(x=>x.date.slice(0,7)===k).length}</span></div>`}
-  html+=`<button class="row" data-id="${b.id}" style="${cv(p)}"><span class="sp"></span><span class="tx"><div class="t">${esc(b.title)}</div><div class="m">${esc(p.name)}${b.author?' · '+esc(b.author):''}${b.pages?' · '+b.pages+' págs':''}</div></span><span class="r">${b.rating?`<b>${starTxt(b.rating)}</b>`:''}${fmt(b.date)}</span></button>`});
- $('#v-shelf').innerHTML=chips+(list.length?`<div class="list">${html}</div>`:'<div class="empty">A estante está vazia.<br>Toque no + para registrar o primeiro livro.</div>');
+  if(k!==last){html+=(last?'</div>':'');last=k;html+=`<div class="mh"><span>${na(MFULL[+k.slice(5)-1].toUpperCase())} ${k.slice(0,4)}</span><span>${list.filter(x=>x.date.slice(0,7)===k).length}</span></div><div class="rows ${shelfF==='all'?'vs':''}">`}
+  html+=`<button class="row p${S.players.indexOf(p)}" data-id="${b.id}" style="${cv(p)}"><span class="sp"></span><span class="tx"><div class="t">${esc(b.title)}</div><div class="m">${esc(p.name)}${b.author?' · '+esc(b.author):''}${b.pages?' · '+b.pages+' págs':''}</div></span><span class="r">${b.rating?`<b>${starTxt(b.rating)}</b>`:''}${fmt(b.date)}</span></button>`});
+ $('#v-shelf').innerHTML=chips+(list.length?`<div class="list">${html}</div></div>`:`<div class="empty">A estante está vazia.<br>${ADD()} para registrar o primeiro livro.</div>`);
 }
 
 /* ---------- PLACAR ---------- */
 function cumSeries(p){const arr=Array(TOT+1).fill(0);mine(p.id).forEach(b=>{const d=dayOf(b.date);if(d>=1&&d<=TOT)arr[d]++});for(let i=1;i<=TOT;i++)arr[i]+=arr[i-1];return arr}
 let CH=null;
 function chart(){
- const W=340,H=196,L=28,R=86,T=10,Bm=26,n=now();
+ const wide=DESK.matches,W=wide?660:340,H=wide?290:196,L=28,R=wide?110:86,T=10,Bm=26,n=now();
  const series=S.players.map(p=>({p,s:cumSeries(p)}));
  const end=n.st==='on'?n.d:TOT;
  const mx=Math.max(4,...series.map(x=>x.s[end]));
  const nice=mx<=8?2:mx<=20?5:mx<=50?10:20,top=Math.ceil(mx/nice)*nice;
  const X=d=>L+(W-L-R)*d/TOT,Y=v=>H-Bm-(H-Bm-T)*v/top;
  let g='';for(let v=0;v<=top;v+=nice)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="2" shape-rendering="crispEdges"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
- for(let m=0;m<12;m+=2)g+=`<text x="${X(mStart(m)-1)}" y="${H-6}">${MABBR[m]}</text>`;
+ for(let m=0;m<12;m+=wide?1:2)g+=`<text x="${X(mStart(m)-1)}" y="${H-6}">${MABBR[m]}</text>`;
  let lines='',labels=[];
  series.forEach(({p,s})=>{let d=`M${X(0)},${Y(0)}`;for(let i=1;i<=end;i++)if(s[i]!==s[i-1])d+=`L${X(i)},${Y(s[i-1])}L${X(i)},${Y(s[i])}`;d+=`L${X(end)},${Y(s[end])}`;
   lines+=`<path d="${d}" fill="none" stroke="var(--${p.color})" stroke-width="3" shape-rendering="crispEdges"/><rect x="${X(end)-4}" y="${Y(s[end])-4}" width="8" height="8" fill="var(--${p.color})"/>`;
   labels.push({p,y:Y(s[end]),v:s[end]})});
  labels.sort((a,b)=>a.y-b.y);if(labels[1].y-labels[0].y<17){const m=Math.min(H-Bm-14,Math.max(T+9,(labels[0].y+labels[1].y)/2));labels[0].y=m-8.5;labels[1].y=m+8.5}
- labels.forEach(l=>{lines+=`<text x="${X(end)+10}" y="${l.y+4}" style="fill:var(--ink);font-size:18px">${esc(l.p.name.slice(0,7))} ${l.v}</text>`});
+ labels.forEach(l=>{lines+=`<text x="${X(end)+10}" y="${l.y+4}" style="fill:var(--ink);font-size:${wide?21:18}px">${esc(l.p.name.slice(0,wide?10:7))} ${l.v}</text>`});
  CH={series,X,W,L,R,end};
  return`<div class="chart" id="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Livros acumulados ao longo do ano">${g}${lines}<line id="xh" y1="${T}" y2="${H-Bm}" stroke="var(--mut)" stroke-dasharray="3 3" style="display:none"/></svg><div class="tip" id="tip"></div></div>`}
 function bindChart(){const c=$('#chart');if(!c||!CH)return;const svg=c.querySelector('svg'),tip=$('#tip'),xh=$('#xh');
@@ -325,11 +385,11 @@ function bindChart(){const c=$('#chart');if(!c||!CH)return;const svg=c.querySele
  svg.addEventListener('pointermove',move);svg.addEventListener('pointerleave',out);svg.addEventListener('pointerdown',move)}
 function monthly(p){const a=Array(12).fill(0);mine(p.id).forEach(b=>a[+b.date.slice(5,7)-1]++);return a}
 function monthChart(ma,mb,A,B,cur){
- const W=340,H=140,Bm=22,T=18,max=Math.max(2,...ma,...mb),bw=9,gap=2;
+ const wide=DESK.matches,W=wide?660:340,H=wide?190:140,Bm=22,T=18,max=Math.max(2,...ma,...mb),bw=wide?18:9,gap=2;
  let o='';for(let i=0;i<12;i++){const cx=W/12*i+W/24;
   [[ma[i],A,-bw-gap/2],[mb[i],B,gap/2]].forEach(([v,p,dx])=>{if(!v)return;const hh=Math.max(3,(H-Bm-T)*v/max);
    o+=`<rect x="${cx+dx}" y="${H-Bm-hh}" width="${bw}" height="${hh}" fill="var(--${p.color})"${i>cur?' opacity=".3"':''} shape-rendering="crispEdges"/><text x="${cx+dx+bw/2}" y="${H-Bm-hh-3}" text-anchor="middle" style="fill:var(--ink)">${v}</text>`});
-  o+=`<text x="${cx}" y="${H-3}" text-anchor="middle">${MABBR[i][0]}</text>`}
+  o+=`<text x="${cx}" y="${H-3}" text-anchor="middle">${wide?MABBR[i]:MABBR[i][0]}</text>`}
  return`<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Livros por mês"><line x1="0" x2="${W}" y1="${H-Bm}" y2="${H-Bm}" stroke="var(--line)" stroke-width="2" shape-rendering="crispEdges"/>${o}</svg></div>`}
 const BADGES=[
  ['PRIMEIRO LIVRO',c=>c.n>=1],['5 LIVROS',c=>c.n>=5],['10 LIVROS',c=>c.n>=10],['25 LIVROS',c=>c.n>=25],['META BATIDA',c=>c.n>=S.goal],
@@ -348,15 +408,15 @@ function renderStats(){
  const bd=p=>{const c={n:mine(p.id).length,pg:pages(p.id),bks:mine(p.id)};return BADGES.map(b=>b[1](c))};
  const bA=bd(A),bB=bd(B);
  $('#v-stats').innerHTML=`
- <h2 style="margin-top:6px">LIVROS ACUMULADOS <span>toque no gráfico</span></h2>${chart()}
+ <div class="sg"><div><h2 style="margin-top:6px">LIVROS ACUMULADOS <span>${DESK.matches?'passe o mouse':'toque'} no gráfico</span></h2>${chart()}
  <h2>DUELO DOS MESES <span>quem leu mais</span></h2>
  <div class="duel"><b style="${cv(A)}">${wa}</b><span>meses vencidos</span><b style="${cv(B)}">${wb}</b></div>
  ${monthChart(ma,mb,A,B,cur)}
  <div class="lg"><span style="${cv(A)}"><i></i>${esc(A.name)}</span><span style="${cv(B)}"><i></i>${esc(B.name)}</span></div>
- <h2>COMPARATIVO</h2><table><tr><th style="text-align:left;${cv(A)};color:var(--c)">${up(A)}</th><th></th><th style="${cv(B)};color:var(--c)">${up(B)}</th></tr>
-  ${row('livros',ia.c,ib.c)}${row('páginas',ia.pg,ib.pg,nf)}${row('média págs',ia.avg,ib.avg)}${row('maior livro',ia.big,ib.big)}${row('nota média',ia.rt,ib.rt,v=>v?d1(v)+' ★':'–')}</table>
- <h2>TROFEUS <span>${bA.filter(Boolean).length+bB.filter(Boolean).length} de ${BADGES.length*2}</span></h2>
- ${BADGES.map((b,i)=>{const on=bA[i]||bB[i];return`<div class="tr ${on?'on':''}"><div class="ic">${on?'★':'?'}</div><div class="nm">${b[0]}</div><div class="pips"><i class="${bA[i]?'on':''}" style="${cv(A)}"></i><i class="${bB[i]?'on':''}" style="${cv(B)}"></i></div></div>`}).join('')}`;
+ </div><div class="sr"><div><h2 class="h-cmp">COMPARATIVO</h2><table><tr><th style="text-align:left;${cv(A)};color:var(--c)">${up(A)}</th><th></th><th style="${cv(B)};color:var(--c)">${up(B)}</th></tr>
+  ${row('livros',ia.c,ib.c)}${row('páginas',ia.pg,ib.pg,nf)}${row('média págs',ia.avg,ib.avg)}${row('maior livro',ia.big,ib.big)}${row('nota média',ia.rt,ib.rt,v=>v?d1(v)+' ★':'–')}</table></div>
+ <div><h2>TROFEUS <span>${bA.filter(Boolean).length+bB.filter(Boolean).length} de ${BADGES.length*2}</span></h2>
+ ${BADGES.map((b,i)=>{const on=bA[i]||bB[i];return`<div class="tr ${on?'on':''}"><div class="ic">${on?'★':'?'}</div><div class="nm">${b[0]}</div><div class="pips"><i class="${bA[i]?'on':''}" style="${cv(A)}"></i><i class="${bB[i]?'on':''}" style="${cv(B)}"></i></div></div>`}).join('')}</div></div></div>`;
  bindChart();
 }
 
@@ -368,8 +428,7 @@ function renderSet(){
  const account=`<p class="hint" style="margin-top:12px">Conectado como <b style="color:var(--ink)">${esc(sy.email)}</b></p><button class="btn sec2" id="ssave">SINCRONIZAR AGORA</button><button class="btn red" id="slogout">SAIR DA CONTA</button>`;
  const me=S.me&&P(S.me)?S.me:'';
  $('#v-set').innerHTML=`<h2 style="margin-top:6px">AJUSTES</h2>
- <div class="card"><h3>QUEM SOU EU?</h3><p class="hint">Os seus livros entram neste jogador. A escolha fica salva na sua conta.</p><div class="who2" style="margin-top:10px">${S.players.map(p=>`<button class="wb ${p.id===me?'on':''}" data-me="${p.id}" style="${cv(p)}"><i></i><span>${up(p)}</span></button>`).join('')}</div></div>
- <div style="height:12px"></div>
+ <div class="cards"><div class="card"><h3>QUEM SOU EU?</h3><p class="hint">Os seus livros entram neste jogador. A escolha fica salva na sua conta.</p><div class="who2" style="margin-top:10px">${S.players.map(p=>`<button class="wb ${p.id===me?'on':''}" data-me="${p.id}" style="${cv(p)}"><i></i><span>${up(p)}</span></button>`).join('')}</div></div>
  ${S.players.map(pl).join('')}
  <div class="card"><h3>META DO ANO</h3><label for="goal">LIVROS POR PESSOA</label><input id="goal" type="number" inputmode="numeric" value="${S.goal}" min="1" max="500"><p class="hint">Define o tamanho da pista. 52 equivale a um livro por semana.</p></div>
  ${FIXED?`<div class="card"><h3><span class="sync ${sy.status||''}" id="sdot"></span>MINHA CONTA</h3>${account}</div>
@@ -384,7 +443,7 @@ function renderSet(){
  <div class="card"><h3>DADOS</h3>
   <button class="btn sec2" id="exp">EXPORTAR BACKUP</button>
   <button class="btn sec2" id="imp">IMPORTAR BACKUP</button><input type="file" id="impf" accept=".json" hidden>
-  ${now().st==='before'?`<button class="btn red" id="reset">ZERAR CORRIDA</button><p class="hint">Apaga os livros de teste nos dois celulares. Este botão some na largada.</p>`:''}</div>`;
+  ${now().st==='before'?`<button class="btn red" id="reset">ZERAR CORRIDA</button><p class="hint">Apaga os livros de teste de vocês dois. Este botão some na largada.</p>`:''}</div></div>`;
 }
 
 /* ---------- REGISTRAR LIVRO ---------- */
@@ -405,7 +464,7 @@ function openSheet(id){
  <button class="btn" id="f-ok">${editing?'SALVAR':'REGISTRAR LIVRO'}</button>
  ${editing?'<button class="btn red" id="f-del">EXCLUIR LIVRO</button>':''}
  <button class="btn sec2" id="f-x">CANCELAR</button>`;
- setRate(rate);bindStars();$('#ov').classList.add('on');
+ setRate(rate);bindStars();$('#ov').classList.add('on');[$('main'),$('nav')].forEach(e=>e.inert=true);
  if(!editing)setTimeout(()=>$('#f-t')&&$('#f-t').focus(),300);
 }
 const starTxt=n=>'★'.repeat(Math.floor(n))+(n%1?'½':'');
@@ -417,8 +476,16 @@ function bindStars(){const e=$('#stars');let drag=false,prev=0;
  e.addEventListener('pointerup',()=>{drag=false});
  e.addEventListener('pointercancel',()=>{if(drag)setRate(prev);drag=false}); // era rolagem da tela
  e.addEventListener('keydown',ev=>{const k={ArrowRight:.5,ArrowUp:.5,ArrowLeft:-.5,ArrowDown:-.5}[ev.key];if(k){ev.preventDefault();setRate(rate+k)}})}
-const closeSheet=()=>{$('#ov').classList.remove('on')};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+const closeSheet=()=>{$('#ov').classList.remove('on');[$('main'),$('nav')].forEach(e=>e.inert=false)};
+document.addEventListener('keydown',e=>{
+ const open=$('#ov').classList.contains('on'),inp=e.target.tagName==='INPUT';
+ if(e.key==='Escape')return closeSheet();
+ if(!DESK.matches||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.isComposing)return;
+ if(open){if(e.key==='Enter'&&inp){e.preventDefault();submitBook()}return}
+ if(inp||$('#gate').classList.contains('on'))return;
+ const v={1:'race',2:'shelf',3:'stats',4:'set'}[e.key];
+ if(v)go(v);else if(e.key.toLowerCase()==='n'){e.preventDefault();openSheet()}});
+DESK.addEventListener('change',()=>render());
 function standing(){const a=mine('a').length,b=mine('b').length;return{lead:a===b?null:a>b?'a':'b'}}
 function submitBook(){
  const title=$('#f-t').value.trim();if(!title){toast('Informe o título do livro.');$('#f-t').focus();return}
@@ -464,7 +531,7 @@ document.addEventListener('click',e=>{
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});
   else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nm;a.click()}return}
  if(t.id==='imp')return $('#impf').click();
- if(t.id==='reset'){if(confirm('Apagar TODOS os livros, os seus e os da outra pessoa, nos dois celulares? Nomes, cores e meta ficam.')){S.del.push(...S.books.map(b=>b.id));S.books=[];save();render();toast('Corrida zerada.')}return}
+ if(t.id==='reset'){if(confirm('Apagar TODOS os livros, os seus e os da outra pessoa, em todos os aparelhos? Nomes, cores e meta ficam.')){S.del.push(...S.books.map(b=>b.id));S.books=[];save();render();toast('Corrida zerada.')}return}
 });
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.k){P(t.dataset.p)[t.dataset.k]=t.value||'?';S.upd=Date.now();save()}
