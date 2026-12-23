@@ -281,9 +281,18 @@ function cat(x,y,[c,d,l],t){
  q(6,3,8,1,'#ffe14d');q(6,7,8,1,'#ffe14d');q(6,4,1,3,'#ffe14d');q(7,4,7,3,'#fff');q(8,5,6,1,'#b9b9e6'); // livro
  q(15,3,9,8,c);for(const a of[15,20]){q(a+1,0,1,1,c);q(a,1,3,1,c);q(a,2,4,1,c);q(a+1,2,1,1,'#ff8fb8')} // cabeça e orelhas
  q(20,8,5,2,l);q(24,7,1,1,'#ff8fb8');q(24,9,3,1,'#fff');q(19,5,3,3,'#fff');q(21,5,1,3,'#000');q(16,5,1,2,d)}
+// antes da largada: enrolado, com a cabeça no livro
+function catnap(x,y,[c,d,l],t){
+ const br=Math.floor(t/1000)%2,Y='#ffe14d',q=(a,b,w,h,k)=>{ctx.fillStyle=k;ctx.fillRect(x+a*2,y+b*2,w*2,h*2)};
+ q(3,11,14,6,c);q(4,10,12,1,c);if(br)q(6,9,8,1,c);q(4,17,12,1,c);for(const a of[6,9,12])q(a,br?9:10,1,3,d); // corpo respirando
+ q(14,14,12,1,Y);q(14,17,12,1,Y);q(14,15,1,2,Y);q(15,15,11,2,'#fff');q(16,16,10,1,'#b9b9e6'); // livro de travesseiro
+ q(3,15,9,1,d);q(2,16,9,2,c);q(11,16,2,2,l); // rabo
+ q(15,6,9,8,c);for(const a of[15,20]){q(a+1,3,1,1,c);q(a,4,3,1,c);q(a,5,4,1,c);q(a+1,5,1,1,'#ff8fb8')}
+ q(20,11,5,2,l);q(24,10,1,1,'#ff8fb8');q(24,12,3,1,'#fff');q(18,9,1,1,'#0a0a1f');q(19,10,2,1,'#0a0a1f');q(21,9,1,1,'#0a0a1f');q(16,8,1,2,d);
+ ctx.font='8px "Press Start 2P",monospace';for(let i=0;i<2;i++){const f=(t/2600+i/2)%1;ctx.fillStyle=`rgba(255,255,255,${(1-f*.8).toFixed(2)})`;ctx.fillText('Z',Math.round(x+50+f*12),Math.round(y+9-f*13))}}
 function mountains(off,col,base,h,seed){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,base);for(let x=0;x<=SW+8;x+=8){const p=((x+off)%160)/160,y=base-h*(Math.abs(Math.sin((p*3+seed)*Math.PI))*.7+.3*Math.abs(Math.sin(p*9+seed)));ctx.lineTo(x,Math.round(y/4)*4)}ctx.lineTo(SW,base);ctx.fill()}
 function frame(t){
- if(!ctx)return;const sp=reduce?0:t/16;
+ if(!ctx)return;const sp=reduce||SC.nap?0:t/16;
  for(let i=0;i<SKY.length;i++){ctx.fillStyle=SKY[i];ctx.fillRect(0,i*14,SW,14)}
  ctx.fillStyle='#ffe14d';ctx.beginPath();const sx=SW>320?SW*.67:236;ctx.arc(sx,70,30,0,7);ctx.fill();
  ctx.fillStyle='#ff5f7e';for(let i=0;i<5;i++)ctx.fillRect(sx-36,60+i*8,72,2+i);
@@ -294,10 +303,11 @@ function frame(t){
  ctx.fillStyle='#4a3f8f';for(let x=-((sp*3)%24);x<SW;x+=24)ctx.fillRect(x,150,12,2);
  const fx=SW-26;for(let i=0;i<11;i++)for(let j=0;j<2;j++){ctx.fillStyle=(i+j)%2?'#fff':'#111';ctx.fillRect(fx+j*6,114+i*8,6,8)}
  const x0=12,x1=fx-54,lanes=[142,187],lead=SC.prog[0]===SC.prog[1]?-1:SC.prog[0]>SC.prog[1]?0:1; // lanes = chão de cada raia
- SC.prog.forEach((p,i)=>{const pal=SC.cols[i],y0=lanes[i],bob=reduce?0:Math.round(Math.sin(t/110+i*2)*1.4),x=Math.round(x0+(x1-x0)*Math.min(1,p));
+ SC.prog.forEach((p,i)=>{const pal=SC.cols[i],y0=lanes[i]+(SC.nap&&!i?6:0),bob=reduce?0:Math.round(Math.sin(t/110+i*2)*1.4),x=Math.round(x0+(x1-x0)*Math.min(1,p));
   ctx.fillStyle='#000';ctx.fillRect(x-2,y0-1,48,4);
-  if(!reduce){ctx.fillStyle=pal[0]+'66';for(let k=1;k<=4;k++)ctx.fillRect(x-k*10-((sp*2)%6),y0-1-k%2*6,6,3)}
-  cat(x,y0-36+bob,pal,reduce?0:t);
+  if(SC.nap)catnap(x,y0-36,pal,reduce?0:t+i*1300);
+  else{if(!reduce){ctx.fillStyle=pal[0]+'66';for(let k=1;k<=4;k++)ctx.fillRect(x-k*10-((sp*2)%6),y0-1-k%2*6,6,3)}
+  cat(x,y0-36+bob,pal,reduce?0:t)}
   if(i===lead){const X=x+31,Y=y0-45+bob;ctx.fillStyle='#ffe14d';ctx.fillRect(X,Y+4,16,4);ctx.fillRect(X,Y,3,4);ctx.fillRect(X+7,Y-3,3,7);ctx.fillRect(X+13,Y,3,4)}
   ctx.fillStyle='#fff';ctx.font='8px "Press Start 2P",monospace';const n=SC.names[i];ctx.fillText(n,p<.5?x+60:x-6-n.length*8,y0-17)})}
 function startLoop(){cancelAnimationFrame(raf);raf=0;const c=$('#cv');if(!c)return;ctx=c.getContext('2d');frame(performance.now());if(reduce)return;
@@ -309,7 +319,7 @@ function renderRace(){
  const [A,B]=S.players,a=mine(A.id).length,b=mine(B.id).length,n=now();
  SW=DESK.matches?640:320;
  const lead=a===b?null:a>b?A:B,diff=Math.abs(a-b),left=TOT-n.d;
- SC={prog:[a/S.goal,b/S.goal],cols:[CMAP[A.color],CMAP[B.color]],names:[na((A.name||'?').toUpperCase()),na((B.name||'?').toUpperCase())]};
+ SC={nap:n.st==='before'&&!a&&!b,prog:[a/S.goal,b/S.goal],cols:[CMAP[A.color],CMAP[B.color]],names:[na((A.name||'?').toUpperCase()),na((B.name||'?').toUpperCase())]};
  const yr=MABBR.map((_,m)=>{const f=(n.d-mStart(m)+1)/dim(m);return`<i class="${f>=1?'on':f>0?'half':''}"></i>`}).join('');
  const dayTxt=n.st==='before'?`Largada em ${Math.max(1,Math.ceil((new Date(YEAR,0,1)-new Date())/864e5))} dias`:n.st==='after'?'Ano encerrado':left>1?`Faltam ${left} dias`:left?'Falta 1 dia':'Último dia!';
  let bn='',sub='';
@@ -610,7 +620,8 @@ async function pull(manual){
  catch(e){setSync('err');if(manual)toast(e&&e.message==='login'?'Entre na conta para sincronizar.':e&&e.message==='perm'?'Sem permissão. Confira o e-mail e as regras do banco.':'Falha ao sincronizar. Confira a URL e as regras do banco.')}
  busy=false;if(again){again=false;schedulePush()}}
 function schedulePush(){clearTimeout(pushT);if(ready())pushT=setTimeout(()=>pull(),600)}
-setInterval(()=>{if(!document.hidden)pull()},12000);
+let day=today();
+setInterval(()=>{if(document.hidden)return;if(day!==today()){day=today();if(view==='race')renderRace()}pull()},12000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(view==='race')renderRace();pull()}});
 
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
